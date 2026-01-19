@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel - Veterinaria</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #198754; /* Verde */
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            box-shadow: 0px 4px 6px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            background: #157347; /* Verde oscuro */
+            box-shadow: 0px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        nav a {
+            color: white !important;
+            font-weight: 500;
+            padding: 10px 15px;
+            transition: background 0.3s ease;
+            text-decoration: none !important;
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            text-decoration: none !important;
+        }
+
+        .navbar-nav {
+            gap: 8px;
+        }
+
+        main {
+            padding-top: 20px;
+        }
+
+        footer {
+            background: #198754;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 40px;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            background: #dc3545; /* Rojo */
+            color: white !important;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 5px 12px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: #b02a37;
+            color: white !important;
+        }
+
+        /* estilo para links "bloqueados" (solo visual) */
+        .nav-link.disabled {
+            cursor: pointer;
+            opacity: 0.6;
+            pointer-events: auto; /* permitimos click para mostrar mensaje */
+        }
+
+        /* Chatbot - Estilos mejorados */
+        #chatbot-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        #chatbot-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.4);
+        }
+
+        #chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 320px;
+            height: 450px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #chatbot-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        #chatbot-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #f8f9fa;
+        }
+
+        #chatbot-input {
+            border: none;
+            border-top: 1px solid #e9ecef;
+            padding: 15px 20px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        #chatbot-input:focus {
+            border-top-color: #28a745;
+        }
+
+        /* Mensajes del chat */
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .chat-user {
+            background: #28a745;
+            color: white;
+            margin-left: 20px;
+            border-radius: 15px 15px 5px 15px;
+        }
+
+        .chat-bot {
+            background: white;
+            border: 1px solid #e9ecef;
+            margin-right: 20px;
+            border-radius: 15px 15px 15px 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar personalizado para el chat */
+        #chatbot-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chatbot-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        #chatbot-messages::-webkit-scrollbar-thumb {
+            background: #28a745;
+            border-radius: 10px;
+        }
+
+        #chatbot-messages::-webkit-scrollbar-thumb:hover {
+            background: #20c997;
+        }
+
+        /* Responsivo para móviles */
+        @media (max-width: 768px) {
+            #chatbot-window {
+                width: calc(100vw - 40px);
+                right: 20px;
+                left: 20px;
+                height: 400px;
+            }
+
+            #chatbot-bubble {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado: solo aparece si hay sesión iniciada -->
+    {% if session.get('user') %}
+    <header>
+        🐾 Veterinaria - Panel Principal
+    </header>
+    {% endif %}
+
+    <!-- Menú: solo aparece si hay sesión iniciada -->
+    {% if session.get('user') %}
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="{{ url_for('index') }}">Panel Veterinaria</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            
+            {% set rol = session.get('rol','').lower() %}
+            {% set can_usuarios = (rol in ['admin', 'administrador']) %}
+            {% set can_auditoria = (rol in ['admin', 'administrador']) %}
+            {% set can_clientes = (rol in ['admin', 'administrador', 'recepcionista', 'recepción']) %}
+            {% set can_mascotas = (rol in ['admin', 'administrador', 'recepcionista', 'medico', 'médico', 'veterinario', 'cliente', 'recepción']) %}
+            {% set can_historial = (rol in ['admin', 'administrador', 'medico', 'médico', 'veterinario']) %}
+            {% set can_facturas = (rol in ['admin', 'administrador', 'recepcionista', 'cliente', 'recepción']) %}
+            {% set can_recordatorios = (rol in ['admin', 'administrador', 'recepcionista', 'medico', 'médico', 'veterinario', 'recepción']) %}
+            {% set can_servicios = (rol in ['admin', 'administrador', 'recepcionista', 'recepción']) %}
+
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">🏠 Inicio</a></li>
+
+                     <!-- Usuarios - Solo mostrar si tiene permisos -->
+                    {% if can_usuarios %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('usuarios') }}">👤 Usuarios</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Auditoría - Solo mostrar si tiene permisos -->
+                    {% if can_auditoria %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auditoria') }}">📊 Auditoría</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Clientes - Solo mostrar si tiene permisos -->
+                    {% if can_clientes %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('clientes') }}">📋 Clientes</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Mascotas - Solo mostrar si tiene permisos -->
+                    {% if can_mascotas %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('mascotas') }}">🐶 Mascotas</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Historial - Solo mostrar si tiene permisos -->
+                    {% if can_historial %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('historial') }}">📜 Historial Clínico</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Facturación - Solo mostrar si tiene permisos -->
+                    {% if can_facturas %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('facturas') }}">💰 Facturación</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Recordatorios - Solo mostrar si tiene permisos -->
+                    {% if can_recordatorios %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('recordatorios') }}">⏰ Recordatorios</a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Servicios - Solo mostrar si tiene permisos -->
+                    {% if can_servicios %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('servicios') }}">💼 Servicios</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item"><a class="btn-logout nav-link" href="{{ url_for('logout') }}">🚪 Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Mensajes Flash -->
+    <div class="container mt-3" id="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        © 2025 Veterinaria | Todos los derechos reservados
+    </footer>
+
+    <!-- Chatbot Sistema -->
+    {% if session.get('user') %}
+    <div id="chatbot-bubble" onclick="toggleChatbot()">🤖</div>
+    <div id="chatbot-window" style="display:none;">
+        <div id="chatbot-header">🤖 VetChat</div>
+        <div id="chatbot-messages"></div>
+        <input type="text" id="chatbot-input" placeholder="Escribe el número de la opción..." 
+               onkeypress="if(event.key==='Enter'){sendMessage()}">
+    </div>
+    {% endif %}
+
+    <!-- Scripts -->
+    <script>
+        // Sistema de permisos bloqueados
+        function blockedClick(e) {
+            e.preventDefault();
+            var el = e.currentTarget;
+            var msg = el.getAttribute('data-msg') || 'Función no disponible para tu rol';
+            showClientFlash(msg, 'error');
+            // opcional: desplazar al top donde se ven los flashes
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showClientFlash(text, category) {
+            // category: 'error' -> usamos alert-danger; si otro, usamos alert-{category}
+            var container = document.getElementById('flash-container');
+            if (!container) {
+                alert(text);
+                return;
+            }
+            var alerta = document.createElement('div');
+            var cls = (category === 'error') ? 'alert-danger' : 'alert-' + category;
+            alerta.className = 'alert ' + cls + ' alert-dismissible fade show';
+            alerta.setAttribute('role','alert');
+            alerta.innerHTML = text + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+            // añadimos arriba para que sea visible inmediatamente
+            container.insertBefore(alerta, container.firstChild);
+            // auto-dismiss opcional en 6s
+            setTimeout(function(){ 
+                try{ 
+                    var bsAlert = bootstrap.Alert.getOrCreateInstance(alerta); 
+                    bsAlert.close(); 
+                } catch(e){} 
+            }, 6000);
+        }
+
+        // Chatbot Sistema
+        const menuSistema = `
+<b>Opciones de ayuda (Sistema)</b>:
+1️⃣ Facturación
+2️⃣ Recordatorios
+3️⃣ Historial médico
+4️⃣ Gestión de mascotas
+5️⃣ Servicios
+6️⃣ Usuarios
+0️⃣ Volver al menú
+        `;
+
+        const respuestasSistema = {
+            "1": "💵 Para crear una factura: ve a Facturación y presiona 'Nueva Factura'.",
+            "2": "⏰ Para registrar recordatorios: entra en Recordatorios → 'Nuevo Recordatorio'.",
+            "3": "📖 El historial médico está en el módulo Historial.",
+            "4": "🐶 En Mascotas puedes registrar, editar y consultar información.",
+            "5": "💼 Los servicios se gestionan desde el módulo Servicios.",
+            "6": "👤 Los usuarios se administran en el módulo Usuarios (solo admin).",
+            "0": menuSistema
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const chat = document.getElementById("chatbot-messages");
+            if (chat) {
+                chat.innerHTML = `<div><b>VetChat:</b> Hola 👋, soy tu asistente. Elige una opción:<br>${menuSistema}</div>`;
+            }
+        });
+
+        function toggleChatbot() {
+            const chat = document.getElementById("chatbot-window");
+            if (chat) {
+                chat.style.display = (chat.style.display === "none") ? "flex" : "none";
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("chatbot-input");
+            if (!input) return;
+            
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chat = document.getElementById("chatbot-messages");
+            if (!chat) return;
+            
+            chat.innerHTML += `<div><b>Tú:</b> ${msg}</div>`;
+
+            let respuesta = respuestasSistema[msg] || "❓ Opción no válida, intenta de nuevo.";
+            chat.innerHTML += `<div><b>Bot:</b> ${respuesta}<br><br>${menuSistema}</div>`;
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

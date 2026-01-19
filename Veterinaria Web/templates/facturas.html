@@ -1,0 +1,987 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header con gradiente -->
+    <div class="bg-gradient-primary rounded-3 p-4 mb-4 text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1 fw-bold">💰 Facturación</h2>
+                <p class="mb-0 opacity-75">Gestión completa de facturas y servicios prestados</p>
+            </div>
+            <button class="btn btn-light btn-lg shadow-sm" data-bs-toggle="modal" data-bs-target="#nuevaFacturaModal">
+                ➕ Nueva Factura
+            </button>
+        </div>
+    </div>
+
+    <!-- Métricas mejoradas -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 card-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-2 fw-semibold">Facturas Hoy</h6>
+                            <h3 class="mb-0 fw-bold text-primary">{{ metricas.facturas_hoy }}</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                            📊
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 card-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-2 fw-semibold">Total del Día</h6>
+                            <h3 class="mb-0 fw-bold text-success">${{ "%.0f"|format(metricas.total_dia) }}</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                            💰
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 card-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-2 fw-semibold">Promedio</h6>
+                            <h3 class="mb-0 fw-bold text-info">${{ "%.0f"|format(metricas.promedio) }}</h3>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded-circle p-3">
+                            📈
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 card-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h6 class="text-muted mb-2 fw-semibold">Servicios</h6>
+                            <h3 class="mb-0 fw-bold text-warning">{{ metricas.total_servicios }}</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded-circle p-3">
+                            🛠️
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de facturas mejorada -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1 fw-bold text-dark">📋 Facturas Recientes</h5>
+                    <small class="text-muted">Historial completo de transacciones</small>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="border-0 ps-4 py-3">Factura</th>
+                            <th class="border-0 py-3">Cliente</th>
+                            <th class="border-0 py-3">Mascota</th>
+                            <th class="border-0 py-3">Servicios</th>
+                            <th class="border-0 py-3">Total</th>
+                            <th class="border-0 text-center py-3">Estado</th>
+                            <th class="border-0 text-center py-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in facturas %}
+                        <tr class="table-row-hover">
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                         style="width: 45px; height: 45px;">
+                                        💰
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">#{{ f.id if f.id else 'N/A' }}</div>
+                                        <small class="text-muted">{{ f.fecha if f.fecha else 'Hoy' }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                <div class="fw-semibold text-dark">{{ f.cliente_nombre if f.cliente_nombre else 'N/A' }}</div>
+                                <small class="text-muted">Cliente</small>
+                            </td>
+                            <td class="py-3">
+                                <div class="fw-semibold text-dark">{{ f.mascota_nombre if f.mascota_nombre else 'N/A' }}</div>
+                                <small class="text-muted">Paciente</small>
+                            </td>
+                            <td class="py-3">
+                                <div class="text-truncate" style="max-width: 200px;" title="{{ f.servicios if f.servicios else 'Consulta General' }}">
+                                    {{ f.servicios if f.servicios else 'Consulta General' }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ f.cantidad_servicios if f.cantidad_servicios else 1 }} servicio(s)
+                                </small>
+                            </td>
+                            <td class="py-3">
+                                <div class="fw-bold text-success h5 mb-0">${{ "{:,.0f}".format(f.total if f.total else 0) }}</div>
+                            </td>
+                            <td class="py-3 text-center">
+                                {% if f and f|length > 6 %}
+                                    {% if f[5] == 'pagada' or f.estado == 'pagada' %}
+                                        <span class="badge bg-success rounded-pill px-3 py-2">
+                                            ✅ Pagada
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning rounded-pill px-3 py-2">
+                                            ⏳ Pendiente
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-warning rounded-pill px-3 py-2">
+                                        <i class="bi bi-clock-fill me-1"></i>Pendiente
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 text-center">
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-outline-primary rounded-start" 
+                                            onclick="verDetalleFactura('{{ f.id }}')"
+                                            title="Ver detalle">
+                                        👁️
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" 
+                                            onclick="imprimirFactura('{{ f.id }}')"
+                                            title="Imprimir">
+                                        🖨️
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="py-5">
+                                    📋
+                                    <h5 class="mt-3 text-muted">No hay facturas registradas</h5>
+                                    <p class="text-muted">Crea tu primera factura para comenzar</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nueva Factura Mejorado -->
+<div class="modal fade" id="nuevaFacturaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient-primary text-white border-0">
+                <h5 class="modal-title fw-bold">
+                    ➕ Nueva Factura
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="nuevaFacturaForm">
+                    <!-- Selección Cliente y Mascota -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark mb-2">
+                                👤 Cliente *
+                            </label>
+                            <select class="form-select form-select-lg border-2" id="clienteSelect" required>
+                                <option value="">Seleccionar cliente...</option>
+                                {% for cliente in clientes %}
+                                <option value="{{ cliente[0] }}">{{ cliente[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark mb-2">
+                                🐕 Mascota *
+                            </label>
+                            <select class="form-select form-select-lg border-2" id="mascotaSelect" required>
+                                <option value="">Primero selecciona cliente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Servicios -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark mb-3">
+                            🛠️ Servicios *
+                        </label>
+                        <div id="serviciosContainer">
+                            <div class="servicio-item bg-light rounded-3 p-3 mb-3 border">
+                                <div class="row align-items-center">
+                                    <div class="col-md-5">
+                                        <select class="form-select servicio-select border-2" required>
+                                            <option value="">Seleccionar servicio...</option>
+                                            {% for servicio in servicios %}
+                                            <option value="{{ servicio.id }}" data-precio="{{ servicio.precio }}">
+                                                {{ servicio.nombre }} - ${{ "{:,.0f}".format(servicio.precio) }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="number" class="form-control cantidad-input border-2 text-center" 
+                                               placeholder="Cant." min="1" value="1">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control precio-input border-2 fw-bold text-success" readonly>
+                                    </div>
+                                    <div class="col-md-2 text-center">
+                                        <button type="button" class="btn btn-danger btn-sm" 
+                                                onclick="removerServicio(this)" title="Eliminar">
+                                            ❌
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="agregarServicio()">
+                            ➕ Agregar Servicio
+                        </button>
+                    </div>
+
+                    <!-- Resumen Financiero -->
+                    <div class="row">
+                        <div class="col-md-8"></div>
+                        <div class="col-md-4">
+                            <div class="card border-2 border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0 fw-bold">
+                                        🧮 Resumen
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span id="subtotalDisplay" class="fw-bold">$0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>IVA (19%):</span>
+                                        <span id="ivaDisplay" class="fw-bold">$0</span>
+                                    </div>
+                                    <hr class="my-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-bold fs-5">Total:</span>
+                                        <span id="totalDisplay" class="fw-bold fs-5 text-success">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary btn-lg" data-bs-dismiss="modal">
+                    ❌ Cancelar
+                </button>
+                <button type="button" class="btn btn-success btn-lg px-4" onclick="guardarFactura()">
+                    💾 Crear Factura
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detalle Mejorado -->
+<div class="modal fade" id="detalleFacturaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient-info text-white border-0">
+                <h5 class="modal-title fw-bold">
+                    Detalle de Factura
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="detalleFacturaContent">
+                <!-- Contenido dinámico se carga aquí -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Cargando detalles de la factura...</p>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" 
+                        class="btn btn-success btn-lg px-4" 
+                        onclick="imprimirFacturaDetalle()" 
+                        id="btnGenerarPDF"
+                        title="Generar PDF">
+                    Generar PDF
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-lg" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Variables globales
+let serviciosDisponibles = [];
+let facturaCounter = 1;
+
+// Inicialización
+document.addEventListener('DOMContentLoaded', function() {
+    cargarDatosIniciales();
+    configurarEventos();
+});
+
+function cargarDatosIniciales() {
+    // Extraer servicios del HTML para uso dinámico
+    const selectServicios = document.querySelector('.servicio-select');
+    if (selectServicios) {
+        serviciosDisponibles = Array.from(selectServicios.options)
+            .filter(option => option.value !== '')
+            .map(option => ({
+                id: option.value,
+                nombre: option.textContent,
+                precio: option.dataset.precio
+            }));
+    }
+}
+
+function configurarEventos() {
+    // Cargar mascotas cuando se selecciona cliente
+    document.getElementById('clienteSelect').addEventListener('change', function() {
+        const clienteId = this.value;
+        const mascotaSelect = document.getElementById('mascotaSelect');
+        
+        if (!clienteId) {
+            mascotaSelect.innerHTML = '<option value="">Primero selecciona cliente</option>';
+            return;
+        }
+        
+        mascotaSelect.innerHTML = '<option value="">Cargando mascotas...</option>';
+        
+        fetch(`/mascotas/${clienteId}`)
+            .then(response => response.json())
+            .then(mascotas => {
+                mascotaSelect.innerHTML = '<option value="">Seleccionar mascota...</option>';
+                mascotas.forEach(mascota => {
+                    const option = document.createElement('option');
+                    option.value = mascota.id;
+                    option.textContent = `${mascota.nombre} (${mascota.especie})`;
+                    mascotaSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error cargando mascotas:', error);
+                mascotaSelect.innerHTML = '<option value="">Error cargando mascotas</option>';
+            });
+    });
+
+    // Calcular totales automáticamente
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('servicio-select') || 
+            e.target.classList.contains('cantidad-input')) {
+            calcularTotales();
+        }
+    });
+}
+
+function agregarServicio() {
+    const container = document.getElementById('serviciosContainer');
+    
+    // Crear opciones dinámicamente
+    let optionsHtml = '<option value="">Seleccionar servicio...</option>';
+    serviciosDisponibles.forEach(servicio => {
+        optionsHtml += `<option value="${servicio.id}" data-precio="${servicio.precio}">${servicio.nombre}</option>`;
+    });
+    
+    const nuevoServicio = `
+        <div class="servicio-item bg-light rounded-3 p-3 mb-3 border">
+            <div class="row align-items-center">
+                <div class="col-md-5">
+                    <select class="form-select servicio-select border-2" required>
+                        ${optionsHtml}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control cantidad-input border-2 text-center" 
+                           placeholder="Cant." min="1" value="1">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control precio-input border-2 fw-bold text-success" readonly>
+                </div>
+                <div class="col-md-2 text-center">
+                    <button type="button" class="btn btn-danger btn-sm rounded-circle" 
+                            onclick="removerServicio(this)" title="Eliminar">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', nuevoServicio);
+}
+
+function removerServicio(btn) {
+    const serviciosCount = document.querySelectorAll('.servicio-item').length;
+    if (serviciosCount > 1) {
+        btn.closest('.servicio-item').remove();
+        calcularTotales();
+    } else {
+        alert('Debe mantener al menos un servicio');
+    }
+}
+
+function calcularTotales() {
+    let subtotal = 0;
+    
+    document.querySelectorAll('.servicio-item').forEach(item => {
+        const select = item.querySelector('.servicio-select');
+        const cantidadInput = item.querySelector('.cantidad-input');
+        const precioInput = item.querySelector('.precio-input');
+        
+        if (select.value && cantidadInput.value) {
+            const precio = parseFloat(select.selectedOptions[0].dataset.precio || 0);
+            const cantidad = parseInt(cantidadInput.value || 1);
+            const total = precio * cantidad;
+            
+            precioInput.value = formatearPrecio(total);
+            subtotal += total;
+        } else {
+            precioInput.value = '$0';
+        }
+    });
+
+    const iva = subtotal * 0.19;
+    const total = subtotal + iva;
+
+    document.getElementById('subtotalDisplay').textContent = formatearPrecio(subtotal);
+    document.getElementById('ivaDisplay').textContent = formatearPrecio(iva);
+    document.getElementById('totalDisplay').textContent = formatearPrecio(total);
+}
+
+function formatearPrecio(valor) {
+    return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        minimumFractionDigits: 0
+    }).format(valor);
+}
+
+function guardarFactura() {
+    const cliente = document.getElementById('clienteSelect').value;
+    const mascota = document.getElementById('mascotaSelect').value;
+    
+    if (!cliente || !mascota) {
+        mostrarAlerta('danger', '⚠ Complete todos los campos obligatorios');
+        return;
+    }
+
+    const servicios = [];
+    document.querySelectorAll('.servicio-item').forEach(item => {
+        const select = item.querySelector('.servicio-select');
+        if (select.value) {
+            servicios.push(select.value);
+        }
+    });
+
+    if (servicios.length === 0) {
+        mostrarAlerta('danger', '⚠ Debe agregar al menos un servicio');
+        return;
+    }
+
+    // Crear FormData para enviar al backend
+    const formData = new FormData();
+    formData.append('cliente_id', cliente);
+    formData.append('mascota_id', mascota);
+    servicios.forEach(servicio => {
+        formData.append('servicio_ids', servicio);
+    });
+
+    // Mostrar loading
+    const btnGuardar = event.target;
+    const textoOriginal = btnGuardar.innerHTML;
+    btnGuardar.innerHTML = '⏳ Creando...';
+    btnGuardar.disabled = true;
+
+    // Enviar al backend
+    fetch('/facturas/nueva', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            mostrarAlerta('success', '✅ Factura creada exitosamente');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('nuevaFacturaModal'));
+            modal.hide();
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            mostrarAlerta('danger', '❌ Error al crear la factura');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        mostrarAlerta('danger', '❌ Error de conexión');
+    })
+    .finally(() => {
+        btnGuardar.innerHTML = textoOriginal;
+        btnGuardar.disabled = false;
+    });
+}
+
+// Variable global para el ID actual
+let facturaActualId = null;
+    
+// Función para ver detalle (actualizada y corregida)
+function verDetalleFactura(id) {
+    // Guardar el ID globalmente
+    facturaActualId = id;
+    console.log('Cargando detalle para factura ID:', id);
+    
+    // Mostrar loading en el modal
+    document.getElementById('detalleFacturaContent').innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-3 text-muted">Cargando detalles de la factura...</p>
+        </div>
+    `;
+    
+    // Abrir el modal inmediatamente
+    const modal = new bootstrap.Modal(document.getElementById('detalleFacturaModal'));
+    modal.show();
+    
+    fetch(`/facturas/detalle/${id}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(factura => {
+            console.log('Datos recibidos del servidor:', factura);
+            
+            // Validar datos mínimos
+            if (!factura || !factura.id) {
+                throw new Error('Datos de factura inválidos o incompletos');
+            }
+            
+            // Procesar servicios de forma más robusta
+            let serviciosHtml = '';
+            let serviciosTexto = '';
+            
+            if (factura.servicios_detalle && Array.isArray(factura.servicios_detalle) && factura.servicios_detalle.length > 0) {
+                // Servicios como array detallado
+                serviciosHtml = factura.servicios_detalle.map(s => {
+                    const nombre = s.nombre || 'Servicio';
+                    const precio = s.precio ? `$${s.precio.toLocaleString()}` : '';
+                    const cantidad = s.cantidad || 1;
+                    return `<li class="list-group-item d-flex justify-content-between">
+                        <span>${nombre} (x${cantidad})</span>
+                        <span class="fw-bold">${precio}</span>
+                    </li>`;
+                }).join('');
+                serviciosTexto = factura.servicios_detalle.map(s => s.nombre || 'Servicio').join(', ');
+            } else if (factura.servicios && typeof factura.servicios === 'string') {
+                // Servicios como string simple
+                serviciosTexto = factura.servicios;
+                serviciosHtml = `<li class="list-group-item">${factura.servicios}</li>`;
+            } else {
+                // Fallback
+                serviciosTexto = 'Consulta General';
+                serviciosHtml = `<li class="list-group-item">Consulta General</li>`;
+            }
+            
+            // Calcular totales
+            const total = parseFloat(factura.total) || 0;
+            const subtotal = total / 1.19;
+            const iva = total - subtotal;
+            
+            // Generar HTML del contenido
+            const contenidoHTML = `
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0 fw-bold">📋 Información General</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2"><strong>Factura:</strong> #${factura.id}</p>
+                                <p class="mb-2"><strong>Fecha:</strong> ${factura.fecha || new Date().toLocaleDateString()}</p>
+                                <p class="mb-0">
+                                    <strong>Estado:</strong> 
+                                    <span class="badge bg-${factura.estado === 'pagada' ? 'success' : 'warning'} ms-2">
+                                        ${factura.estado === 'pagada' ? '✅ Pagada' : '⏳ Pendiente'}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-info">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0 fw-bold">👤 Cliente y Mascota</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2"><strong>Cliente:</strong> ${factura.cliente_nombre || factura.cliente || 'N/A'}</p>
+                                <p class="mb-2"><strong>Mascota:</strong> ${factura.mascota_nombre || factura.mascota || 'N/A'}</p>
+                                <p class="mb-0"><strong>Especie:</strong> ${factura.mascota_especie || factura.especie || 'N/A'}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0 fw-bold">🛠️ Servicios Prestados</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush">
+                                    ${serviciosHtml}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6"></div>
+                    <div class="col-md-6">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0 fw-bold">💰 Resumen Financiero</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Subtotal:</span>
+                                    <span class="fw-bold">$${Math.round(subtotal).toLocaleString()}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>IVA (19%):</span>
+                                    <span class="fw-bold">$${Math.round(iva).toLocaleString()}</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold fs-5">Total:</span>
+                                    <span class="fw-bold fs-5 text-success">$${total.toLocaleString()}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Insertar contenido en el modal
+            document.getElementById('detalleFacturaContent').innerHTML = contenidoHTML;
+            
+            // Configurar botón PDF
+            const btnGenerarPDF = document.getElementById('btnGenerarPDF');
+            if (btnGenerarPDF) {
+                btnGenerarPDF.onclick = function() {
+                    console.log('Generando PDF para factura:', id);
+                    generarPDFModal(id);
+                };
+            }
+        })
+        .catch(error => {
+            console.error('Error cargando detalle:', error);
+            
+            // Mostrar error en el modal
+            document.getElementById('detalleFacturaContent').innerHTML = `
+                <div class="alert alert-danger" role="alert">
+                    <h5 class="alert-heading">❌ Error</h5>
+                    <p class="mb-0">No se pudieron cargar los detalles de la factura.</p>
+                    <small class="text-muted">Error: ${error.message}</small>
+                </div>
+            `;
+            
+            // También mostrar alerta flotante
+            mostrarAlerta('danger', `❌ Error cargando factura: ${error.message}`);
+        });
+}
+
+// Función para generar PDF desde el modal
+function imprimirFacturaDetalle() {
+    console.log('imprimirFacturaDetalle llamada, facturaActualId:', facturaActualId);
+    
+    if (facturaActualId) {
+        mostrarAlerta('info', '🔄 Generando PDF...');
+        
+        // Abrir PDF en nueva ventana
+        const ventanaPDF = window.open(`/facturas/pdf/${facturaActualId}`, '_blank');
+        
+        if (!ventanaPDF || ventanaPDF.closed || typeof ventanaPDF.closed == 'undefined') {
+            mostrarAlerta('warning', '⚠️ Popup bloqueado. Descargando directamente...');
+            window.location.href = `/facturas/pdf/${facturaActualId}`;
+        } else {
+            mostrarAlerta('success', '✅ PDF generado correctamente');
+        }
+    } else {
+        console.error('facturaActualId es null o undefined');
+        mostrarAlerta('danger', '❌ Error: No se puede identificar la factura');
+    }
+}
+
+// Función alternativa que recibe el ID directamente (para usar como backup)
+function generarPDFModal(id) {
+    console.log('generarPDFModal llamada con ID:', id);
+    mostrarAlerta('info', '🔄 Generando PDF...');
+    
+    const ventanaPDF = window.open(`/facturas/pdf/${id}`, '_blank');
+    
+    if (!ventanaPDF || ventanaPDF.closed || typeof ventanaPDF.closed == 'undefined') {
+        mostrarAlerta('warning', '⚠️ Popup bloqueado. Descargando directamente...');
+        window.location.href = `/facturas/pdf/${id}`;
+    } else {
+        mostrarAlerta('success', '✅ PDF generado correctamente');
+    }
+}
+
+// Función para generar PDF desde el modal
+function imprimirFacturaDetalle() {
+    console.log('imprimirFacturaDetalle llamada, facturaActualId:', facturaActualId);
+    
+    if (facturaActualId) {
+        mostrarAlerta('info', '🔄 Generando PDF...');
+        
+        // Abrir PDF en nueva ventana
+        const ventanaPDF = window.open(`/facturas/pdf/${facturaActualId}`, '_blank');
+        
+        if (!ventanaPDF || ventanaPDF.closed || typeof ventanaPDF.closed == 'undefined') {
+            mostrarAlerta('warning', '⚠️ Popup bloqueado. Descargando directamente...');
+            window.location.href = `/facturas/pdf/${facturaActualId}`;
+        } else {
+            mostrarAlerta('success', '✅ PDF generado correctamente');
+        }
+    } else {
+        console.error('facturaActualId es null o undefined');
+        mostrarAlerta('danger', '❌ Error: No se puede identificar la factura');
+    }
+}
+
+// Función alternativa que recibe el ID directamente (para usar como backup)
+function generarPDFModal(id) {
+    console.log('generarPDFModal llamada con ID:', id);
+    mostrarAlerta('info', '🔄 Generando PDF...');
+    
+    const ventanaPDF = window.open(`/facturas/pdf/${id}`, '_blank');
+    
+    if (!ventanaPDF || ventanaPDF.closed || typeof ventanaPDF.closed == 'undefined') {
+        mostrarAlerta('warning', '⚠️ Popup bloqueado. Descargando directamente...');
+        window.location.href = `/facturas/pdf/${id}`;
+    } else {
+        mostrarAlerta('success', '✅ PDF generado correctamente');
+    }
+}
+
+function imprimirFactura(id) {
+    // Abrir directamente la ventana del modal con el detalle
+    verDetalleFactura(id);
+    
+    // Mostrar mensaje indicando que debe usar el botón del modal
+    setTimeout(() => {
+        mostrarAlerta('info', '📋 Usa el botón "Generar PDF" en la ventana de detalle para imprimir');
+    }, 1000);
+}
+
+// Función para generar PDF directamente sin abrir modal (alternativa)
+function generarPDFDirecto(id) {
+    mostrarAlerta('info', '🔄 Generando PDF...');
+    
+    const ventanaPDF = window.open(`/facturas/pdf/${id}`, '_blank');
+    
+    if (!ventanaPDF || ventanaPDF.closed || typeof ventanaPDF.closed == 'undefined') {
+        mostrarAlerta('warning', '⚠️ Popup bloqueado. Descargando directamente...');
+        window.location.href = `/facturas/pdf/${id}`;
+    } else {
+        mostrarAlerta('success', '✅ PDF generado correctamente');
+    }
+}
+
+// Función para debug
+function testPDF(id) {
+    window.open(`/test/pdf/${id}`, '_blank');
+}
+
+function enviarFactura(id) {
+    mostrarAlerta('info', `📧 Enviando factura #${id} por email...`);
+}
+
+function generarReporte() {
+    mostrarAlerta('info', '📊 Generando reporte de facturación...');
+}
+
+function exportarFacturas() {
+    mostrarAlerta('info', '📥 Exportando facturas a Excel...');
+}
+
+function imprimirFacturaDetalle() {
+    mostrarAlerta('info', '🖨️ Imprimiendo factura...');
+}
+
+function mostrarAlerta(tipo, mensaje) {
+    const alerta = document.createElement('div');
+    alerta.className = `alert alert-${tipo} alert-dismissible fade show position-fixed`;
+    alerta.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alerta.innerHTML = `
+        ${mensaje}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alerta);
+    
+    setTimeout(() => {
+        if (alerta.parentNode) {
+            alerta.remove();
+        }
+    }, 4000);
+}
+</script>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.card-hover {
+    transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.table-row-hover:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+    transform: scale(1.01);
+    transition: all 0.2s ease;
+}
+
+.servicio-item {
+    transition: all 0.3s ease;
+}
+
+.servicio-item:hover {
+    background-color: #e3f2fd !important;
+    border-color: #2196f3 !important;
+}
+
+.modal-dialog-centered {
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - 1rem);
+}
+
+.form-select:focus,
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.btn-group .btn {
+    border-radius: 0;
+}
+
+.btn-group .btn:first-child {
+    border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.btn-group .btn:last-child {
+    border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.badge {
+    font-size: 0.75em;
+    font-weight: 600;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+.border-2 {
+    border-width: 2px !important;
+}
+
+@media (max-width: 768px) {
+    .modal-dialog {
+        margin: 1rem;
+    }
+    
+    .card-body {
+        padding: 1rem !important;
+    }
+    
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+}
+
+/* Animaciones suaves */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Mejoras visuales */
+.text-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.shadow-lg {
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+}
+
+.rounded-3 {
+    border-radius: 0.75rem !important;
+}
+</style>
+{% endblock %}

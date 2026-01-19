@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Vacunas</h2>
+
+<!-- Formulario para agregar nueva vacuna -->
+<form action="{{ url_for('nueva_vacuna') }}" method="POST">
+    <input type="text" name="nombre" placeholder="Nombre de la vacuna" required>
+    <input type="date" name="fecha" placeholder="Fecha de aplicación" required>
+    <select name="mascota_id">
+        {% for m in mascotas %}
+        <option value="{{ m.id }}">{{ m.nombre }} - {{ m.cliente_nombre }}</option>
+        {% endfor %}
+    </select>
+    <button>Agregar Vacuna</button>
+</form>
+
+<!-- Tabla de vacunas -->
+<table>
+    <tr>
+        <th>Nombre</th>
+        <th>Fecha Aplicación</th>
+        <th>Próxima Fecha</th>
+        <th>Observaciones</th>
+        <th>Mascota</th>
+        <th>Acciones</th>
+    </tr>
+    {% for v in vacunas %}
+    <tr>
+        <td>{{ v.nombre }}</td>
+        <td>{{ v.fecha_aplicacion }}</td>
+        <td>{{ v.proxima_fecha }}</td>
+        <td>{{ v.observaciones }}</td>
+        <td>{{ v.mascota_id }}</td>
+        <td>
+            <form action="{{ url_for('eliminar_vacuna', vacuna_id=v.id) }}" method="POST">
+                <button>Eliminar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

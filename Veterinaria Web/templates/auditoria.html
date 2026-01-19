@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>📜 Registro de Auditoría</h2>
+    <p class="text-muted">Aquí se listan todas las acciones realizadas en el sistema.</p>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Tabla</th>
+                        <th>Registro</th>
+                        <th>Detalles</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log[0] }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ log[1] }}</span>
+                        </td>
+                        <td>
+                            {% if 'Crear' in log[2] %}
+                                <span class="badge bg-success">{{ log[2] }}</span>
+                            {% elif 'Editar' in log[2] or 'Actualizar' in log[2] %}
+                                <span class="badge bg-warning">{{ log[2] }}</span>
+                            {% elif 'Eliminar' in log[2] %}
+                                <span class="badge bg-danger">{{ log[2] }}</span>
+                            {% elif 'Login' in log[2] %}
+                                <span class="badge bg-info">{{ log[2] }}</span>
+                            {% elif 'Logout' in log[2] %}
+                                <span class="badge bg-dark">{{ log[2] }}</span>
+                            {% else %}
+                                <span class="badge bg-primary">{{ log[2] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code>{{ log[3] }}</code>
+                        </td>
+                        <td>
+                            {% if log[4] %}
+                                <strong>{{ log[4] }}</strong>
+                            {% else %}
+                                <em class="text-muted">-</em>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ log[5] or '' }}</small>
+                        </td>
+                        <td>
+                            <small>{{ log[6] }}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+    </div>
+</div>
+{% endblock %}

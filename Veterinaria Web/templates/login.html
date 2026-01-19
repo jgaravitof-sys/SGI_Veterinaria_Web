@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel - Veterinaria</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Contenedor principal sin scroll */
+        .login-container {
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Elementos decorativos de fondo */
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-20px, -20px) rotate(180deg); }
+        }
+
+        /* Formas geométricas decorativas */
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            animation: floating 6s ease-in-out infinite;
+        }
+
+        .decoration:nth-child(1) {
+            width: 100px;
+            height: 100px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .decoration:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .decoration:nth-child(3) {
+            width: 80px;
+            height: 80px;
+            bottom: 20%;
+            left: 15%;
+            animation-delay: 4s;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Tarjeta de login moderna */
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 10;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Logo y título */
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-container {
+            display: inline-block;
+            position: relative;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            margin: 0 auto 15px;
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .logo-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Campos de formulario */
+        .form-floating {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+            background: white;
+        }
+
+        .form-floating label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .form-floating .form-control:focus ~ label,
+        .form-floating .form-control:not(:placeholder-shown) ~ label {
+            color: #28a745;
+        }
+
+        /* Botón principal */
+        .btn-login {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #218838, #1ea085);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Botón de registro */
+        .btn-register {
+            background: transparent;
+            border: 2px solid #28a745;
+            border-radius: 12px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #28a745;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .btn-register:hover {
+            background: #28a745;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Alertas */
+        .alert {
+            border: none;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            border-left: 4px solid #dc3545;
+        }
+
+        /* CAPTCHA */
+        .captcha-section {
+            background: rgba(40, 167, 69, 0.05);
+            border: 2px solid rgba(40, 167, 69, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .captcha-question {
+            font-size: 18px;
+            font-weight: 600;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .attempts-counter {
+            font-size: 12px;
+            color: #dc3545;
+            margin-top: 5px;
+        }
+
+        /* Chatbot */
+        #chatbot-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        #chatbot-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.4);
+        }
+
+        #chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 320px;
+            height: 450px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #chatbot-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        #chatbot-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #f8f9fa;
+        }
+
+        #chatbot-input {
+            border: none;
+            border-top: 1px solid #e9ecef;
+            padding: 15px 20px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        #chatbot-input:focus {
+            border-top-color: #28a745;
+        }
+
+        /* Mensajes del chat */
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 12px;
+        }
+
+        .chat-user {
+            background: #28a745;
+            color: white;
+            margin-left: 20px;
+        }
+
+        .chat-bot {
+            background: white;
+            border: 1px solid #e9ecef;
+            margin-right: 20px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 480px) {
+            .login-card {
+                margin: 20px;
+                padding: 30px 25px;
+            }
+            
+            #chatbot-window {
+                width: calc(100vw - 40px);
+                right: 20px;
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Elementos decorativos -->
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Logo y título -->
+            <div class="logo-section">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                </div>
+                <h1 class="login-title">PetCare</h1>
+                <p class="login-subtitle">Sistema de Gestión Veterinaria</p>
+            </div>
+
+            <!-- Mensajes flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div id="flash-messages">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">
+                      <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' or category == 'danger' else 'check-circle' }} me-2"></i>
+                      {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <!-- Formulario de login -->
+            <form method="post" action="/login">
+                <div class="form-floating">
+                    <input type="text" class="form-control" id="username" name="username" 
+                           placeholder="Usuario" required>
+                    <label for="username">
+                        <i class="fas fa-user me-2"></i>Usuario
+                    </label>
+                </div>
+
+                <div class="form-floating">
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="Contraseña" required>
+                    <label for="password">
+                        <i class="fas fa-lock me-2"></i>Contraseña
+                    </label>
+                </div>
+
+                <!-- CAPTCHA (se muestra cuando Flask lo requiere) -->
+                {% if a and b %}
+                <div id="captcha-section" class="captcha-section">
+                    <div class="captcha-question">
+                        <i class="fas fa-calculator me-2"></i>
+                        Resuelve: <span id="captcha-problem">{{ a }} + {{ b }}</span>
+                    </div>
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="captcha" name="captcha" 
+                               placeholder="Respuesta" required pattern="[0-9]+">
+                        <label for="captcha">Tu respuesta</label>
+                    </div>
+                    <div class="attempts-counter">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        Intentos restantes: <span id="attempts-left">{{ 3 - attempts }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-login">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <!-- Botón de registro -->
+            <a href="/register" class="btn btn-register">
+                <i class="fas fa-user-plus me-2"></i>
+                Crear Cuenta Nueva
+            </a>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbot-bubble" onclick="toggleChatbot()">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div id="chatbot-window">
+        <div id="chatbot-header">
+            <i class="fas fa-robot me-2"></i>
+            Asistente VetCare
+        </div>
+        <div id="chatbot-messages"></div>
+        <input type="text" id="chatbot-input" placeholder="Escribe el número de la opción..." 
+               onkeypress="if(event.key==='Enter'){sendMessage()}">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Menú del chatbot
+        const menuLogin = `
+            <div class="chat-message chat-bot">
+                <strong>🎯 Opciones de ayuda:</strong><br><br>
+                1️⃣ ¿Cómo ingreso mi usuario?<br>
+                2️⃣ Olvidé mi contraseña<br>
+                3️⃣ Problemas con el sistema<br>
+                4️⃣ Contactar soporte<br>
+                0️⃣ Volver al menú
+            </div>
+        `;
+
+        const respuestasLogin = {
+            "1": "👉 <strong>Usuario:</strong><br>Debes ingresar el usuario que registraste (generalmente tu correo electrónico).",
+            "2": "🔑 <strong>Contraseña olvidada:</strong><br>Comunícate con el administrador del sistema para restablecer tu contraseña.",
+            "3": "⚠️ <strong>Problemas técnicos:</strong><br>Verifica tu conexión a internet. Si persiste el problema, contacta soporte técnico.",
+            "4": "📧 <strong>Soporte:</strong><br>Escribe a: sgiveterinariaucentral@gmail.com<br>📞 Teléfono: (57) 322-300-6962",
+            "0": "menu"
+        };
+
+        // Inicializar chatbot
+        document.addEventListener("DOMContentLoaded", () => {
+            const chat = document.getElementById("chatbot-messages");
+            chat.innerHTML = `
+                <div class="chat-message chat-bot">
+                    <strong>¡Hola! 👋</strong><br>
+                    Soy tu asistente virtual de PetCare. ¿En qué puedo ayudarte?
+                </div>
+                ${menuLogin}
+            `;
+        });
+
+        // Funciones del chatbot
+        function toggleChatbot() {
+            const chatWindow = document.getElementById("chatbot-window");
+            chatWindow.style.display = (chatWindow.style.display === "none" || chatWindow.style.display === "") ? "flex" : "none";
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("chatbot-input");
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chat = document.getElementById("chatbot-messages");
+            
+            // Mensaje del usuario
+            chat.innerHTML += `<div class="chat-message chat-user"><strong>Tú:</strong> ${msg}</div>`;
+
+            // Respuesta del bot
+            let respuesta = respuestasLogin[msg];
+            if (respuesta === "menu") {
+                chat.innerHTML += menuLogin;
+            } else if (respuesta) {
+                chat.innerHTML += `<div class="chat-message chat-bot"><strong>VetCare:</strong><br>${respuesta}</div>`;
+                chat.innerHTML += menuLogin;
+            } else {
+                chat.innerHTML += `<div class="chat-message chat-bot"><strong>VetCare:</strong><br>❓ Opción no válida. Por favor, selecciona un número del menú.</div>`;
+                chat.innerHTML += menuLogin;
+            }
+
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Efectos adicionales
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

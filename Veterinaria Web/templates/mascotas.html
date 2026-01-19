@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header con título y botón principal -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">🐾 Gestión de Mascotas</h2>
+            <p class="text-muted mb-0">Administra el registro de mascotas de la clínica</p>
+        </div>
+        <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#nuevaMascotaModal">
+            ➕ Nueva Mascota
+        </button>
+    </div>
+
+    <!-- Tabla de mascotas limpia -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 ps-4">Mascota</th>
+                            <th class="border-0">Detalles</th>
+                            <th class="border-0">Dueño</th>
+                            <th class="border-0">Registro</th>
+                            <th class="border-0 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in mascotas %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-success rounded-circle text-white d-flex align-items-center justify-content-center me-3" 
+                                         style="width: 40px; height: 40px; font-size: 20px;">
+                                        {% if m.especie.lower() in ['perro', 'canino'] %}🐕
+                                        {% elif m.especie.lower() in ['gato', 'felino'] %}🐱
+                                        {% elif m.especie.lower() in ['ave', 'pájaro'] %}🐦
+                                        {% else %}🐾{% endif %}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ m.nombre }}</div>
+                                        <small class="text-muted">ID: {{ m.id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                <div><strong>{{ m.especie }}</strong> - {{ m.raza }}</div>
+                                <div class="text-muted small">Color: {{ m.color }} | Tamaño: {{ m.tamano }}</div>
+                                <div class="text-muted small">Nacimiento: {{ m.anio_nacimiento }}</div>
+                            </td>
+                            <td class="py-3">
+                                {% set dueno = clientes|selectattr("id", "equalto", m.cliente_id)|first %}
+                                {% if dueno %}
+                                    <div class="fw-semibold">{{ dueno.nombre }} {{ dueno.apellido }}</div>
+                                    <small class="text-muted">{{ dueno.telefono }}</small>
+                                {% else %}
+                                    <span class="text-muted">Sin dueño</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3">
+                                <small class="text-muted">{{ m.fecha_creacion }}</small>
+                                {% if m.observaciones %}
+                                    <div class="badge bg-info text-dark mt-1">Con observaciones</div>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 text-center">
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-outline-warning" 
+                                            data-id="{{ m.id }}"
+                                            data-nombre="{{ m.nombre }}"
+                                            data-especie="{{ m.especie }}"
+                                            data-raza="{{ m.raza }}"
+                                            data-color="{{ m.color }}"
+                                            data-tamano="{{ m.tamano }}"
+                                            data-anio="{{ m.anio_nacimiento }}"
+                                            data-observaciones="{{ m.observaciones }}"
+                                            data-cliente-id="{{ m.cliente_id }}"
+                                            onclick="editarMascota(this)"
+                                            data-bs-toggle="modal" data-bs-target="#editarMascotaModal">
+                                        ✏️
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            data-id="{{ m.id }}"
+                                            data-nombre="{{ m.nombre }}"
+                                            onclick="confirmarEliminarMascota(this)"
+                                            data-bs-toggle="modal" data-bs-target="#eliminarMascotaModal">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Nueva Mascota -->
+<div class="modal fade" id="nuevaMascotaModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">➕ Agregar Nueva Mascota</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('nueva_mascota') }}" method="post">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nombre de la Mascota *</label>
+                            <input type="text" name="nombre" class="form-control form-control-lg" placeholder="Ej: Max, Luna" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Dueño *</label>
+                            <select name="cliente_id" class="form-select form-control-lg" required>
+                                <option value="">Seleccionar dueño...</option>
+                                {% for c in clientes %}
+                                <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellido }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Especie</label>
+                            <select name="especie" class="form-select form-control-lg">
+                                <option value="Perro">🐕 Perro</option>
+                                <option value="Gato">🐱 Gato</option>
+                                <option value="Ave">🐦 Ave</option>
+                                <option value="Conejo">🐰 Conejo</option>
+                                <option value="Otro">🐾 Otro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Raza</label>
+                            <input type="text" name="raza" class="form-control form-control-lg" placeholder="Ej: Labrador, Persa">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Color</label>
+                            <input type="text" name="color" class="form-control form-control-lg" placeholder="Ej: Negro, Blanco">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tamaño</label>
+                            <select name="tamano" class="form-select form-control-lg">
+                                <option value="Pequeño">Pequeño</option>
+                                <option value="Mediano">Mediano</option>
+                                <option value="Grande">Grande</option>
+                                <option value="Muy Grande">Muy Grande</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Año de Nacimiento</label>
+                            <input type="number" name="anio_nacimiento" class="form-control form-control-lg" 
+                                   min="2000" max="2025" placeholder="Ej: 2020">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Observaciones</label>
+                            <textarea name="observaciones" class="form-control" rows="3" 
+                                      placeholder="Características especiales, alergias, comportamiento, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success btn-lg">🐾 Registrar Mascota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar Mascota -->
+<div class="modal fade" id="editarMascotaModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">✏️ Editar Mascota</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditarMascota" method="POST">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nombre de la Mascota *</label>
+                            <input type="text" name="nombre" id="editNombreMascota" class="form-control form-control-lg" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Dueño *</label>
+                            <select name="cliente_id" id="editClienteId" class="form-select form-control-lg" required>
+                                {% for c in clientes %}
+                                <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellido }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Especie</label>
+                            <select name="especie" id="editEspecie" class="form-select form-control-lg">
+                                <option value="Perro">🐕 Perro</option>
+                                <option value="Gato">🐱 Gato</option>
+                                <option value="Ave">🐦 Ave</option>
+                                <option value="Conejo">🐰 Conejo</option>
+                                <option value="Otro">🐾 Otro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Raza</label>
+                            <input type="text" name="raza" id="editRaza" class="form-control form-control-lg">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Color</label>
+                            <input type="text" name="color" id="editColor" class="form-control form-control-lg">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Tamaño</label>
+                            <select name="tamano" id="editTamano" class="form-select form-control-lg">
+                                <option value="Pequeño">Pequeño</option>
+                                <option value="Mediano">Mediano</option>
+                                <option value="Grande">Grande</option>
+                                <option value="Muy Grande">Muy Grande</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Año de Nacimiento</label>
+                            <input type="number" name="anio_nacimiento" id="editAnio" class="form-control form-control-lg" 
+                                   min="2000" max="2025">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Observaciones</label>
+                            <textarea name="observaciones" id="editObservaciones" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning btn-lg">💾 Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal fade" id="eliminarMascotaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">🗑️ Eliminar Mascota</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="mb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 3rem;"></i>
+                </div>
+                <h5>¿Estás seguro?</h5>
+                <p class="mb-0">Esta acción eliminará permanentemente la mascota <strong id="mascotaEliminar"></strong> y su historial médico. No se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formEliminarMascota" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger btn-lg">🗑️ Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Función para editar mascota usando data attributes
+function editarMascota(button) {
+    const id = button.getAttribute('data-id');
+    const nombre = button.getAttribute('data-nombre');
+    const especie = button.getAttribute('data-especie');
+    const raza = button.getAttribute('data-raza');
+    const color = button.getAttribute('data-color');
+    const tamano = button.getAttribute('data-tamano');
+    const anio = button.getAttribute('data-anio');
+    const observaciones = button.getAttribute('data-observaciones');
+    const clienteId = button.getAttribute('data-cliente-id');
+    
+    // 🔹 Ruta corregida
+    document.getElementById('formEditarMascota').action = `/mascotas/editar/${id}`;
+    document.getElementById('editNombreMascota').value = nombre || '';
+    document.getElementById('editEspecie').value = especie || '';
+    document.getElementById('editRaza').value = raza || '';
+    document.getElementById('editColor').value = color || '';
+    document.getElementById('editTamano').value = tamano || '';
+    document.getElementById('editAnio').value = anio || '';
+    document.getElementById('editObservaciones').value = observaciones || '';
+    document.getElementById('editClienteId').value = clienteId || '';
+}
+
+// Función para confirmar eliminación
+function confirmarEliminarMascota(button) {
+    const id = button.getAttribute('data-id');
+    const nombre = button.getAttribute('data-nombre');
+    
+    // 🔹 Ruta corregida
+    document.getElementById('formEliminarMascota').action = `/mascotas/eliminar/${id}`;
+    document.getElementById('mascotaEliminar').textContent = nombre;
+}
+</script>
+
+<style>
+/* Estilos adicionales para mascotas */
+.table > tbody > tr > td {
+    vertical-align: middle;
+}
+
+.btn-group .btn {
+    border-radius: 6px !important;
+    margin: 0 1px;
+}
+
+.modal-header {
+    border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.form-control-lg, .form-select {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.form-control-lg:focus, .form-select:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+}
+
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(25, 135, 84, 0.04);
+}
+
+.badge {
+    font-size: 0.7rem;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+</style>
+{% endblock %}

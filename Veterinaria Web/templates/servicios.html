@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header con título y botón principal -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">🛠️ Servicios</h2>
+            <p class="text-muted mb-0">Administra los servicios ofrecidos por la clínica</p>
+        </div>
+        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#nuevoServicioModal">
+            ➕ Nuevo Servicio
+        </button>
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body py-3">
+            <form method="get" action="{{ url_for('servicios') }}" class="row g-3 align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="q" value="{{ request.args.get('q', '') }}" 
+                               class="form-control border-start-0" 
+                               placeholder="Buscar servicios por nombre o categoría...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-primary">
+                            🔍 Buscar
+                        </button>
+                        <a href="{{ url_for('servicios') }}" class="btn btn-outline-secondary">
+                            🔄 Limpiar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de servicios -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0 ps-4">
+                                <a href="{{ url_for('servicios', q=q, order_by='id', order_dir='asc' if order_by!='id' or order_dir!='asc' else 'desc') }}" 
+                                   class="text-decoration-none text-dark">
+                                    ID {% if order_by=='id' %}{{ '↑' if order_dir=='asc' else '↓' }}{% endif %}
+                                </a>
+                            </th>
+                            <th class="border-0">
+                                <a href="{{ url_for('servicios', q=q, order_by='nombre', order_dir='asc' if order_by!='nombre' or order_dir!='asc' else 'desc') }}" 
+                                   class="text-decoration-none text-dark">
+                                    Servicio {% if order_by=='nombre' %}{{ '↑' if order_dir=='asc' else '↓' }}{% endif %}
+                                </a>
+                            </th>
+                            <th class="border-0">Categoría</th>
+                            <th class="border-0">
+                                <a href="{{ url_for('servicios', q=q, order_by='precio', order_dir='asc' if order_by!='precio' or order_dir!='asc' else 'desc') }}" 
+                                   class="text-decoration-none text-dark">
+                                    Precio {% if order_by=='precio' %}{{ '↑' if order_dir=='asc' else '↓' }}{% endif %}
+                                </a>
+                            </th>
+                            <th class="border-0 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in servicios %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <span class="fw-semibold text-muted">#{{ s.id }}</span>
+                            </td>
+                            <td class="py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary rounded-circle text-white d-flex align-items-center justify-content-center me-3" 
+                                         style="width: 40px; height: 40px; font-size: 18px;">
+                                        🛠️
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ s.nombre }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                {% if s.categoria %}
+                                    <span class="badge bg-info text-dark">{{ s.categoria }}</span>
+                                {% else %}
+                                    <small class="text-muted">Sin categoría</small>
+                                {% endif %}
+                            </td>
+                            <td class="py-3">
+                                <div class="fw-bold text-success fs-5">${{ "%.2f"|format(s.precio) }}</div>
+                            </td>
+                            <td class="py-3 text-center">
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-outline-warning" 
+                                            data-id="{{ s.id }}"
+                                            data-nombre="{{ s.nombre }}"
+                                            data-categoria="{{ s.categoria or '' }}"
+                                            data-precio="{{ s.precio }}"
+                                            onclick="editarServicio(this)"
+                                            data-bs-toggle="modal" data-bs-target="#editarServicioModal">
+                                        ✏️
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            data-id="{{ s.id }}"
+                                            data-nombre="{{ s.nombre }}"
+                                            onclick="confirmarEliminarServicio(this)"
+                                            data-bs-toggle="modal" data-bs-target="#eliminarServicioModal">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Nuevo Servicio -->
+<div class="modal fade" id="nuevoServicioModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">➕ Agregar Nuevo Servicio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('nuevo_servicio') }}" method="POST">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nombre del Servicio *</label>
+                            <input type="text" name="nombre" class="form-control form-control-lg" 
+                                   placeholder="Ej: Consulta general, Vacunación" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Categoría</label>
+                            <select name="categoria" class="form-select form-control-lg">
+                                <option value="">Seleccionar categoría...</option>
+                                <option value="Consultas">🩺 Consultas</option>
+                                <option value="Vacunación">💉 Vacunación</option>
+                                <option value="Cirugías">🔬 Cirugías</option>
+                                <option value="Laboratorio">🧪 Laboratorio</option>
+                                <option value="Emergencias">🚨 Emergencias</option>
+                                <option value="Estética">✂️ Estética</option>
+                                <option value="Hospitalización">🏥 Hospitalización</option>
+                                <option value="Otros">📋 Otros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Precio *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="precio" step="0.01" min="0" 
+                                       class="form-control form-control-lg" 
+                                       placeholder="0.00" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Duración Estimada</label>
+                            <select class="form-select form-control-lg">
+                                <option value="">Seleccionar duración...</option>
+                                <option value="15">15 minutos</option>
+                                <option value="30">30 minutos</option>
+                                <option value="45">45 minutos</option>
+                                <option value="60">1 hora</option>
+                                <option value="90">1.5 horas</option>
+                                <option value="120">2 horas</option>
+                                <option value="180">3+ horas</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Descripción</label>
+                            <textarea name="descripcion" class="form-control" rows="3" 
+                                      placeholder="Descripción detallada del servicio (opcional)"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-lg">🛠️ Crear Servicio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar Servicio -->
+<div class="modal fade" id="editarServicioModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">✏️ Editar Servicio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditarServicio" method="POST">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nombre del Servicio *</label>
+                            <input type="text" name="nombre" id="editNombre" class="form-control form-control-lg" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Categoría</label>
+                            <select name="categoria" id="editCategoria" class="form-select form-control-lg">
+                                <option value="">Sin categoría</option>
+                                <option value="Consultas">🩺 Consultas</option>
+                                <option value="Vacunación">💉 Vacunación</option>
+                                <option value="Cirugías">🔬 Cirugías</option>
+                                <option value="Laboratorio">🧪 Laboratorio</option>
+                                <option value="Emergencias">🚨 Emergencias</option>
+                                <option value="Estética">✂️ Estética</option>
+                                <option value="Hospitalización">🏥 Hospitalización</option>
+                                <option value="Otros">📋 Otros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Precio *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="precio" id="editPrecio" step="0.01" min="0" 
+                                       class="form-control form-control-lg" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Duración Estimada</label>
+                            <select class="form-select form-control-lg">
+                                <option value="">Seleccionar duración...</option>
+                                <option value="15">15 minutos</option>
+                                <option value="30">30 minutos</option>
+                                <option value="45">45 minutos</option>
+                                <option value="60">1 hora</option>
+                                <option value="90">1.5 horas</option>
+                                <option value="120">2 horas</option>
+                                <option value="180">3+ horas</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning btn-lg">💾 Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal fade" id="eliminarServicioModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">🗑️ Eliminar Servicio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="mb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 3rem;"></i>
+                </div>
+                <h5>¿Estás seguro?</h5>
+                <p class="mb-0">Esta acción eliminará permanentemente el servicio <strong id="servicioEliminar"></strong>. No se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formEliminarServicio" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger btn-lg">🗑️ Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editarServicio(button) {
+    const id = button.getAttribute('data-id');
+    const nombre = button.getAttribute('data-nombre');
+    const categoria = button.getAttribute('data-categoria');
+    const precio = button.getAttribute('data-precio');
+    
+    document.getElementById('formEditarServicio').action = `/editar_servicio/${id}`;
+    document.getElementById('editNombre').value = nombre || '';
+    document.getElementById('editCategoria').value = categoria || '';
+    document.getElementById('editPrecio').value = precio || '';
+}
+
+function confirmarEliminarServicio(button) {
+    const id = button.getAttribute('data-id');
+    const nombre = button.getAttribute('data-nombre');
+    
+    document.getElementById('formEliminarServicio').action = `/eliminar_servicio/${id}`;
+    document.getElementById('servicioEliminar').textContent = nombre;
+}
+</script>
+
+<style>
+.table > tbody > tr > td {
+    vertical-align: middle;
+}
+.btn-group .btn {
+    border-radius: 6px !important;
+    margin: 0 1px;
+}
+.modal-header {
+    border-radius: 0.375rem 0.375rem 0 0;
+}
+.form-control-lg, .form-select {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+.form-control-lg:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.04);
+}
+.badge {
+    font-size: 0.75rem;
+}
+.input-group-text {
+    background-color: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-right: none;
+}
+.input-group .form-control {
+    border-left: none;
+}
+.input-group .form-control:focus {
+    border-left: none;
+    box-shadow: none;
+}
+.input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+}
+a.text-decoration-none:hover {
+    text-decoration: underline !important;
+}
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+</style>
+{% endblock %}
